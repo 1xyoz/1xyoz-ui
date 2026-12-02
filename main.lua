@@ -222,11 +222,11 @@ local function isPress(input)
         or input.UserInputType == Enum.UserInputType.Touch
 end
 
--- InputObject.Position excludes the top-bar inset; AbsolutePosition in an IgnoreGuiInset ScreenGui
--- includes it.
+-- InputObject.Position and AbsolutePosition share one space (both exclude the top-bar inset).
+-- Measured on Delta/Android: toggle at offset y=61 in this IgnoreGuiInset ScreenGui reports
+-- AbsolutePosition y=3 with GetGuiInset().Y = 58.
 local function screenPoint(input)
-    local inset = GuiService:GetGuiInset()
-    return Vector2.new(input.Position.X + inset.X, input.Position.Y + inset.Y)
+    return Vector2.new(input.Position.X, input.Position.Y)
 end
 
 -- One active drag at a time (slider, colour map, window). Works for mouse and touch.
@@ -957,12 +957,13 @@ local function createBackdrop(window, inner)
     })
     local wall = make('ImageLabel', backdrop, {
         Name = 'OneXyozWallpaper', BackgroundTransparency = 1, BorderSizePixel = 0,
-        Image = '', ImageTransparency = 1, ScaleType = Enum.ScaleType.Stretch,
+        -- 0.999, not 1: a fully transparent image is not fetched until it becomes visible.
+        Image = '', ImageTransparency = 0.999, ScaleType = Enum.ScaleType.Stretch,
         Size = UDim2.fromScale(1, 1),
     })
     local glow = make('ImageLabel', wall, {
         Name = 'Glow', BackgroundTransparency = 1, BorderSizePixel = 0,
-        AnchorPoint = Vector2.new(0.5, 0.5), Image = '', ImageTransparency = 1,
+        AnchorPoint = Vector2.new(0.5, 0.5), Image = '', ImageTransparency = 0.999,
         ImageColor3 = spec.Glow.Color,
         Position = UDim2.fromScale(spec.Glow.At.X, spec.Glow.At.Y),
         Size = UDim2.fromScale(spec.Glow.Size, spec.Glow.Size * spec.Pixels.X / spec.Pixels.Y),
@@ -1020,7 +1021,7 @@ local function createBackdrop(window, inner)
             if state.touch and os.clock() - state.touchAt < 4 then
                 target = state.touch
             elseif UIS.MouseEnabled then
-                target = UIS:GetMouseLocation()
+                target = UIS:GetMouseLocation() - GuiService:GetGuiInset()
             end
             local view = window.ScreenGui.AbsoluteSize
             local tx, ty = 0, 0

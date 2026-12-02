@@ -82,15 +82,20 @@ do -- optional overrides: getgenv().OneXyozUIOptions = { AssetBase = '...', Togg
             CONFIG.Background.Url = options.AssetBase .. 'bg_ogjg3l.jpg'
             CONFIG.Background.Glow.Url = options.AssetBase .. 'glow.png'
         end
-        for key, value in pairs(options) do
-            if key ~= 'AssetBase' and CONFIG[key] ~= nil then
-                if type(value) == 'table' and type(CONFIG[key]) == 'table' then
-                    for k2, v2 in pairs(value) do CONFIG[key][k2] = v2 end
-                else
-                    CONFIG[key] = value
+        local function merge(into, from)
+            for key, value in pairs(from) do
+                if type(value) == 'table' and type(into[key]) == 'table' then
+                    merge(into[key], value)
+                elseif into[key] ~= nil and (typeof(into[key]) == typeof(value)) then
+                    into[key] = value
                 end
             end
         end
+        local copy = {}
+        for key, value in pairs(options) do
+            if key ~= 'AssetBase' then copy[key] = value end
+        end
+        merge(CONFIG, copy)
     end
 end
 

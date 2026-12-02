@@ -33,7 +33,7 @@ Library.Toggles.Esp:OnChanged(function(v) end)
 - `assets/bg_ogjg3l.jpg`: 4000x2250 baseline JPEG, 2,950,416 bytes. 원본 [wallhaven ogjg3l](https://wallhaven.cc/w/ogjg3l) (4000x2250 PNG).
 - `assets/glow.png`: 랜턴 불빛용 256x256 방사형 알파 그라데이션 (직접 생성).
 - 첫 실행 때 내려받아 실행기 폴더 `1xyoz-ui/`에 저장하고, 크기와 파일 시그니처를 확인한 뒤 `getcustomasset`으로 불러옴. 다음부터는 캐시를 사용.
-- 움직임: 그림은 고정, 눈 입자 170개(지름 2.5~6.5)만 내림. 창이 숨겨지면 멈춤. `Library:SetMotion(false)`로 끌 수 있음.
+- 움직임: 그림은 고정, 눈 입자 280개(지름 2.5~6.5, 설정 최대 500)만 내림. 창이 숨겨지면 멈춤. `Library:SetMotion(false)`로 끌 수 있음.
   Ken Burns(`ZoomMin/ZoomMax`, `Pan`), 패럴랙스(`Parallax`), 랜턴 깜빡임(`Glow.Enabled`)은 설정으로 켤 수 있음.
 - `getcustomasset`이 없거나 다운로드가 실패하면 배경 없이 원래 Linoria 어두운 테마로 표시.
 

@@ -71,7 +71,7 @@ local CONFIG = {
             ZoomMin = 1.0, ZoomMax = 1.0, ZoomPeriod = 28,   -- s
             Pan = 0, PanPeriod = 37,                         -- image fraction, s
             Parallax = 0,                                    -- image fraction at screen edge
-            Snow = 170,                                      -- flakes; 0 = off
+            Snow = 280,                                      -- flakes; 0 = off (max 500)
             SnowSize = Vector2.new(2.5, 6.5),                -- min / max flake diameter (units)
         },
     },
@@ -1010,7 +1010,7 @@ local function createBackdrop(window, inner)
     local flakes = {}
     local rng = Random.new()
     local sizeRange = typeof(motion.SnowSize) == 'Vector2' and motion.SnowSize or Vector2.new(2.5, 6.5)
-    for i = 1, math.clamp(math.floor(tonumber(motion.Snow) or 0), 0, 300) do
+    for i = 1, math.clamp(math.floor(tonumber(motion.Snow) or 0), 0, 500) do
         local depth = rng:NextNumber()
         local size = sizeRange.X + depth * (sizeRange.Y - sizeRange.X)
         local flake = make('Frame', snowLayer, {

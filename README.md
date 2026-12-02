@@ -33,7 +33,8 @@ Library.Toggles.Esp:OnChanged(function(v) end)
 - `assets/bg_ogjg3l.jpg`: 4000x2250 baseline JPEG, 2,950,416 bytes. 원본 [wallhaven ogjg3l](https://wallhaven.cc/w/ogjg3l) (4000x2250 PNG).
 - `assets/glow.png`: 랜턴 불빛용 256x256 방사형 알파 그라데이션 (직접 생성).
 - 첫 실행 때 내려받아 실행기 폴더 `1xyoz-ui/`에 저장하고, 크기와 파일 시그니처를 확인한 뒤 `getcustomasset`으로 불러옴. 다음부터는 캐시를 사용.
-- 움직임: 천천히 확대/이동(Ken Burns), 포인터/터치 방향 패럴랙스, 랜턴 깜빡임, 눈 입자 36개. 창이 숨겨지면 멈춤. `Library:SetMotion(false)`로 끌 수 있음.
+- 움직임: 그림은 고정, 눈 입자 70개만 내림. 창이 숨겨지면 멈춤. `Library:SetMotion(false)`로 끌 수 있음.
+  Ken Burns(`ZoomMin/ZoomMax`, `Pan`), 패럴랙스(`Parallax`), 랜턴 깜빡임(`Glow.Enabled`)은 설정으로 켤 수 있음.
 - `getcustomasset`이 없거나 다운로드가 실패하면 배경 없이 원래 Linoria 어두운 테마로 표시.
 
 ## 설정 (`main.lua` 상단 `CONFIG`, 또는 로드 전에 `getgenv().OneXyozUIOptions`)
@@ -48,8 +49,9 @@ getgenv().OneXyozUIOptions = {
 ## 측정된 값 / 미측정 값
 | 항목 | 상태 |
 |---|---|
-| 창 크기 550x600, 레이아웃 | 기기의 `unnamed/da hood/cache/1_test-branch.lua`(Linoria) `CreateWindow`에서 읽음 |
-| 액센트 색 (83,117,180) | 스트리밍 스크린샷(JPEG)에서 샘플링, 근사값 |
-| 화면 토글 버튼 위치 | **미측정**. Unnamed Enhancements 메인 스크립트에 있음. 지금은 v1 위치 (12, 61) |
-| 기기별 스케일 공식 | **미측정**. 지금은 화면 92%x90%에 맞추고 터치 기기 최대 1.30, PC 최대 1.0, 최소 0.70 |
+| 레이아웃 구조 | 기기의 `unnamed/da hood/cache/1_test-branch.lua`(Linoria) `CreateWindow`에서 읽음 |
+| 창 크기 540x600, 배율 1.0 | UE Rivals 스크린샷(2304x1440, 1.75px/unit)에서 측정: 바깥 테두리 포함 541.7x603.4 |
+| 색 Main(24,24,24) Background(20,20,20) Outline(31,31,31) Accent(82,118,178) | 같은 스크린샷의 단색 픽셀에서 측정 |
+| 토글 버튼 'Toggle UI' (10,72) 77x30, 글자 14, 왼쪽 여백 8 | 같은 스크린샷에서 측정 |
+| 휴대폰 등 작은 화면의 스케일 | **미측정**. 화면 92%x90%에 맞춰 줄임 (최소 0.70, 최대 1.0) |
 | 입력 좌표계 | Delta/Android에서 측정: `InputObject.Position`과 `AbsolutePosition`은 같은 좌표계 (상단바 58 제외) |

@@ -24,32 +24,31 @@ local ASSET_BASE = 'https://raw.githubusercontent.com/1xyoz/1xyoz-ui/main/assets
 local CONFIG = {
     Title = '1xyoz HUB',
     Version = '',
-    -- Unscaled window size: Linoria CreateWindow default (UDim2.fromOffset(550, 600)), read from
-    -- unnamed/da hood/cache/1_test-branch.lua on the user's device (2026-12-02).
-    Size = Vector2.new(550, 600),
+    -- Unscaled window size. Measured from the user's device screenshot of Unnamed Enhancements
+    -- (Rivals, 2304x1440 px at 1.75 px/unit, 2026-12-02): outer frame 541.7 x 603.4 units including
+    -- the 1-unit black edge, at scale 1.0.
+    Size = Vector2.new(540, 600),
     Font = Enum.Font.Code,
     Theme = {
-        Font = Color3.fromRGB(255, 255, 255),       -- Linoria default
-        Main = Color3.fromRGB(28, 28, 28),          -- Linoria default
-        Background = Color3.fromRGB(20, 20, 20),    -- Linoria default
-        Outline = Color3.fromRGB(50, 50, 50),       -- Linoria default
-        Risk = Color3.fromRGB(255, 50, 50),         -- Linoria default
-        -- Sampled from the user's stream screenshot of the Unnamed Enhancements theme (lossy JPEG,
-        -- approximate). Linoria's own default would be (0, 85, 255).
-        Accent = Color3.fromRGB(83, 117, 180),
+        Font = Color3.fromRGB(255, 255, 255),
+        -- Measured from the same screenshot (flat panel pixels).
+        Main = Color3.fromRGB(24, 24, 24),
+        Background = Color3.fromRGB(20, 20, 20),
+        Outline = Color3.fromRGB(31, 31, 31),
+        Accent = Color3.fromRGB(82, 118, 178),      -- checkbox / slider fill
+        Risk = Color3.fromRGB(255, 50, 50),         -- Linoria default (not visible in the screenshot)
     },
     -- How see-through each panel is over the wallpaper (BackgroundTransparency).
     Glass = {
         Section = 0.70, Tab = 0.38, TabActive = 0.30, Container = 0.70,
         Group = 0.36, Control = 0.10, Popup = 0.04,
     },
-    -- Per-device scale. PROVISIONAL: Unnamed Enhancements' own scale formula lives in its main
-    -- script, which was not available; this fits the window to the viewport instead.
-    Scale = { FitX = 0.92, FitY = 0.90, Min = 0.70, DesktopMax = 1.0, TouchMax = 1.30 },
-    -- Screen toggle button. Never moves (no drag handling).
-    -- UNMEASURED: the Unnamed Enhancements toggle position is not known yet; this is the v1
-    -- 1xyoz-ui position (12, 61) until it is measured on the user's device.
-    ToggleButton = { Position = UDim2.fromOffset(12, 61), Size = 44, Text = '1x' },
+    -- Per-device scale. Measured: Unnamed Enhancements draws at 1.0 on a 1316x823 tablet viewport.
+    -- Smaller screens shrink to fit (UE's exact rule for phones is not known).
+    Scale = { FitX = 0.92, FitY = 0.90, Min = 0.70, DesktopMax = 1.0, TouchMax = 1.0 },
+    -- Screen toggle button, never moves (no drag handling). Measured from the UE screenshot:
+    -- 'Toggle UI' accent box at (10.3, 72.0) size 77.1 x 29.7 units, text size 14, left inset 8.
+    ToggleButton = { Position = UDim2.fromOffset(10, 72), Size = Vector2.new(77, 30), Text = 'Toggle UI' },
     Background = {
         -- 4000x2250 baseline JPEG converted from wallhaven ogjg3l (https://wallhaven.cc/w/ogjg3l).
         Url = ASSET_BASE .. 'bg_ogjg3l.jpg',
@@ -58,6 +57,7 @@ local CONFIG = {
         Pixels = Vector2.new(4000, 2250),
         Focus = Vector2.new(0.46, 0.50),   -- image fraction kept at the window centre
         Glow = {
+            Enabled = false,                 -- lantern flicker; off: only the snow moves
             Url = ASSET_BASE .. 'glow.png',
             File = '1xyoz-ui/glow.png',
             Bytes = 9455,
@@ -65,12 +65,14 @@ local CONFIG = {
             Size = 0.34,                     -- of the wallpaper width
             Color = Color3.fromRGB(255, 176, 92),
         },
+        -- The picture stays still; only the snow falls. Set ZoomMin/ZoomMax, Pan or Parallax to
+        -- move the picture itself (Ken Burns / pointer parallax).
         Motion = {
             Enabled = true,
-            ZoomMin = 1.06, ZoomMax = 1.16, ZoomPeriod = 28, -- s
-            Pan = 0.030, PanPeriod = 37,                     -- image fraction, s
-            Parallax = 0.012,                                -- image fraction at screen edge
-            Snow = 36,                                       -- flakes; 0 = off
+            ZoomMin = 1.0, ZoomMax = 1.0, ZoomPeriod = 28,   -- s
+            Pan = 0, PanPeriod = 37,                         -- image fraction, s
+            Parallax = 0,                                    -- image fraction at screen edge
+            Snow = 70,                                       -- flakes; 0 = off
         },
     },
 }
@@ -381,7 +383,9 @@ function GroupMethods:AddSlider(id, options)
     if hi <= lo then hi = lo + 1 end
     local rounding = math.clamp(math.floor(tonumber(options.Rounding) or 0), 0, 6)
     local factor = 10 ^ rounding
-    local compact = options.Compact == true
+    -- UE style: the name and value sit inside the bar ('radius: 100px'). Compact = false puts the
+    -- name above the bar and 'value/max' inside, as in v1.
+    local compact = options.Compact ~= false
     local top = compact and 0 or 13
     local row = self:_row(top + 13 + 6)
     if not compact then
@@ -481,7 +485,7 @@ function GroupMethods:AddDropdown(id, options)
         Position = UDim2.fromOffset(5, 0), Size = UDim2.new(1, -24, 1, 0),
         TextTruncate = Enum.TextTruncate.AtEnd,
     })
-    local arrow = label(inner, '▼', 10, {
+    local arrow = label(inner, '>', 14, {
         Position = UDim2.new(1, -16, 0, 0), Size = UDim2.fromOffset(12, 18),
         TextXAlignment = Enum.TextXAlignment.Center,
     })
@@ -540,8 +544,8 @@ function GroupMethods:AddDropdown(id, options)
         local height = math.min(n, 8) * ITEM + 2
         local popup = openPopup(inner, math.max(80, inner.AbsoluteSize.X / Library.Window.Scale.Scale), math.max(height, ITEM + 2))
         popup:SetAttribute('Owner', id)
-        arrow.Text = '▲'
-        popup.Destroying:Connect(function() if arrow.Parent then arrow.Text = '▼' end end)
+        arrow.Text = 'v'
+        popup.Destroying:Connect(function() if arrow.Parent then arrow.Text = '>' end end)
         local list = make('ScrollingFrame', popup, {
             BackgroundTransparency = 1, BorderSizePixel = 0,
             Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 1, -2),
@@ -786,11 +790,19 @@ local function createGroup(tab, side, name)
     })
     stroke(outer, T.Outline)
     make('UIPadding', outer, { PaddingBottom = UDim.new(0, 4) })
+    -- top edge as measured in UE: outline, black, 1 px accent
+    make('Frame', outer, {
+        Name = 'Edge', BackgroundColor3 = BLACK, BorderSizePixel = 0,
+        Size = UDim2.new(1, 0, 0, 1), ZIndex = 2,
+    })
     make('Frame', outer, {
         Name = 'Highlight', BackgroundColor3 = T.Accent, BorderSizePixel = 0,
-        Size = UDim2.new(1, 0, 0, 2), ZIndex = 2,
+        Position = UDim2.fromOffset(0, 1), Size = UDim2.new(1, 0, 0, 1), ZIndex = 2,
     })
-    label(outer, name, 14, { Position = UDim2.fromOffset(4, 2), Size = UDim2.new(1, -8, 0, 18) })
+    label(outer, name, 14, {
+        Position = UDim2.fromOffset(4, 2), Size = UDim2.new(1, -8, 0, 18),
+        TextXAlignment = Enum.TextXAlignment.Center,
+    })
     local body = make('Frame', outer, {
         Name = 'Controls', BackgroundTransparency = 1, BorderSizePixel = 0,
         Position = UDim2.fromOffset(4, 21), Size = UDim2.new(1, -8, 0, 0),
@@ -838,9 +850,14 @@ function WindowMethods:AddTab(info)
     local text = label(button, name, 16, {
         Size = UDim2.new(1, 0, 1, -1), TextXAlignment = Enum.TextXAlignment.Center,
     })
+    -- top edge as measured in UE: outline, black, and a 1 px accent line on the active tab
+    make('Frame', button, {
+        Name = 'Edge', BackgroundColor3 = BLACK, BorderSizePixel = 0,
+        Size = UDim2.new(1, 0, 0, 1), ZIndex = 2,
+    })
     local blocker = make('Frame', button, {
-        Name = 'Blocker', BackgroundColor3 = T.Main, BackgroundTransparency = G.TabActive,
-        BorderSizePixel = 0, Position = UDim2.new(0, 0, 1, 0), Size = UDim2.new(1, 0, 0, 1),
+        Name = 'ActiveLine', BackgroundColor3 = T.Accent, BorderSizePixel = 0,
+        Position = UDim2.fromOffset(0, 1), Size = UDim2.new(1, 0, 0, 1),
         Visible = false, ZIndex = 2,
     })
     local page = make('Frame', self.Pages, {
@@ -877,9 +894,8 @@ function WindowMethods:ShowTab(selected)
         local active = tab == selected
         tab.Page.Visible = active
         tab.Underline.Visible = active
-        tab.Button.BackgroundColor3 = active and T.Main or T.Background
         tab.Button.BackgroundTransparency = active and G.TabActive or G.Tab
-        tab.Label.TextColor3 = active and T.Font or Color3.fromRGB(215, 215, 215)
+        tab.Label.TextColor3 = T.Font
     end
     self.ActiveTab = selected
 end
@@ -1009,6 +1025,7 @@ local function createBackdrop(window, inner)
         }
     end
 
+    local cameraMoves = motion.ZoomMax ~= motion.ZoomMin or motion.Pan ~= 0 or motion.Parallax ~= 0
     local state = { ready = false, t0 = os.clock(), px = 0, py = 0, touch = nil, touchAt = 0, connection = nil }
     window.Backdrop = state
 
@@ -1054,10 +1071,11 @@ local function createBackdrop(window, inner)
         if Library._dead or not state.ready then return end
         if not window.Holder.Visible or not Library.MotionEnabled then return end
         local t = os.clock() - state.t0
-        layout(t, dt)
-        -- lantern flicker
-        local flicker = math.sin(t * 7.3) * math.sin(t * 2.17 + 1.3) * 0.10 + math.sin(t * 13.1) * 0.03
-        glow.ImageTransparency = math.clamp(0.50 + flicker, 0, 1)
+        if cameraMoves then layout(t, dt) end
+        if spec.Glow.Enabled then
+            local flicker = math.sin(t * 7.3) * math.sin(t * 2.17 + 1.3) * 0.10 + math.sin(t * 13.1) * 0.03
+            glow.ImageTransparency = math.clamp(0.50 + flicker, 0, 1)
+        end
         if snowLayer.Visible then
             for _, f in ipairs(flakes) do
                 f.y = f.y + f.speed * dt
@@ -1084,6 +1102,7 @@ local function createBackdrop(window, inner)
 
     function state.apply()
         snowLayer.Visible = Library.MotionEnabled and #flakes > 0
+        glow.Visible = spec.Glow.Enabled == true
         if not Library.MotionEnabled then
             glow.ImageTransparency = 0.5
             state.px, state.py = 0, 0
@@ -1100,8 +1119,10 @@ local function createBackdrop(window, inner)
             return
         end
         wall.Image = asset
-        local glowAsset = cachedAsset(spec.Glow)
-        if glowAsset and glow.Parent then glow.Image = glowAsset end
+        if spec.Glow.Enabled then
+            local glowAsset = cachedAsset(spec.Glow)
+            if glowAsset and glow.Parent then glow.Image = glowAsset end
+        end
         local started = os.clock()
         while not wall.IsLoaded and os.clock() - started < 20 and not Library._dead and wall.Parent do
             task.wait(0.1)
@@ -1180,7 +1201,7 @@ function Library:CreateWindow(_)
         Name = 'Inner', BackgroundColor3 = T.Main, BorderSizePixel = 0,
         Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 1, -2), ClipsDescendants = true,
     })
-    stroke(inner, T.Accent)
+    stroke(inner, T.Outline)
 
     local title = label(inner, CONFIG.Title, 16, {
         Name = 'Title', Size = UDim2.new(1, 0, 0, 25), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 2,
@@ -1232,20 +1253,17 @@ function Library:CreateWindow(_)
 
     local tb = CONFIG.ToggleButton
     local toggle = make('TextButton', screen, {
-        Name = 'ToggleUI', Position = tb.Position, Size = UDim2.fromOffset(tb.Size, tb.Size),
+        Name = 'ToggleUI', Position = tb.Position, Size = UDim2.fromOffset(tb.Size.X, tb.Size.Y),
         BackgroundTransparency = 1, BorderSizePixel = 0, Text = '', AutoButtonColor = false,
         ZIndex = 60, Active = true,
     })
     stroke(toggle, BLACK)
     local toggleInner = make('Frame', toggle, {
-        BackgroundColor3 = T.Main, BackgroundTransparency = 0.08, BorderSizePixel = 0,
+        BackgroundColor3 = T.Background, BorderSizePixel = 0,
         Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 1, -2),
     })
     stroke(toggleInner, T.Accent)
-    make('Frame', toggleInner, {
-        BackgroundColor3 = T.Accent, BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 2),
-    })
-    label(toggleInner, tb.Text, 18, { TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(0, 1) })
+    label(toggleInner, tb.Text, 14, { Position = UDim2.fromOffset(7, 0), Size = UDim2.new(1, -7, 1, 0) })
 
     local window = setmetatable({
         ScreenGui = screen, Holder = holder, Inner = inner, Scale = fitScale,

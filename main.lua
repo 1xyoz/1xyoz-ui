@@ -273,10 +273,12 @@ local function openPopup(anchor, width, height)
     local s = window.Scale.Scale
     local overlay = window.Overlay
     local view = overlay.AbsoluteSize / s
-    local x = anchor.AbsolutePosition.X / s
-    local y = (anchor.AbsolutePosition.Y + anchor.AbsoluteSize.Y) / s + 3
+    -- overlay-local units: the overlay's own AbsolutePosition is (0, -inset) in this ScreenGui
+    local at = (anchor.AbsolutePosition - overlay.AbsolutePosition) / s
+    local x = at.X
+    local y = at.Y + anchor.AbsoluteSize.Y / s + 3
     if x + width > view.X - 4 then x = view.X - width - 4 end
-    if y + height > view.Y - 4 then y = anchor.AbsolutePosition.Y / s - height - 3 end
+    if y + height > view.Y - 4 then y = at.Y - height - 3 end
     local popup = make('Frame', overlay, {
         Name = 'OneXyozPopup', BackgroundColor3 = T.Main, BackgroundTransparency = G.Popup,
         BorderSizePixel = 0, ZIndex = 5,

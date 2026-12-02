@@ -33,7 +33,7 @@ Library.Toggles.Esp:OnChanged(function(v) end)
 - `assets/bg_ogjg3l.jpg`: 4000x2250 baseline JPEG, 2,950,416 bytes. 원본 [wallhaven ogjg3l](https://wallhaven.cc/w/ogjg3l) (4000x2250 PNG).
 - `assets/glow.png`: 랜턴 불빛용 256x256 방사형 알파 그라데이션 (직접 생성).
 - 첫 실행 때 내려받아 실행기 폴더 `1xyoz-ui/`에 저장하고, 크기와 파일 시그니처를 확인한 뒤 `getcustomasset`으로 불러옴. 다음부터는 캐시를 사용.
-- 움직임: 그림은 고정, 눈 입자 70개만 내림. 창이 숨겨지면 멈춤. `Library:SetMotion(false)`로 끌 수 있음.
+- 움직임: 그림은 고정, 눈 입자 170개(지름 2.5~6.5)만 내림. 창이 숨겨지면 멈춤. `Library:SetMotion(false)`로 끌 수 있음.
   Ken Burns(`ZoomMin/ZoomMax`, `Pan`), 패럴랙스(`Parallax`), 랜턴 깜빡임(`Glow.Enabled`)은 설정으로 켤 수 있음.
 - `getcustomasset`이 없거나 다운로드가 실패하면 배경 없이 원래 Linoria 어두운 테마로 표시.
 
@@ -50,8 +50,8 @@ getgenv().OneXyozUIOptions = {
 | 항목 | 상태 |
 |---|---|
 | 레이아웃 구조 | 기기의 `unnamed/da hood/cache/1_test-branch.lua`(Linoria) `CreateWindow`에서 읽음 |
-| 창 크기 540x600, 배율 1.0 | UE Rivals 스크린샷(2304x1440, 1.75px/unit)에서 측정: 바깥 테두리 포함 541.7x603.4 |
+| 창 크기 | 550x600을 화면 92%x90%에 맞춤 (터치 최대 1.30, 태블릿 1316x823에서 1.234). UE 자체는 540x600 배율 1.0 (스크린샷 측정) |
 | 색 Main(24,24,24) Background(20,20,20) Outline(31,31,31) Accent(82,118,178) | 같은 스크린샷의 단색 픽셀에서 측정 |
 | 토글 버튼 'Toggle UI' (10,72) 77x30, 글자 14, 왼쪽 여백 8 | 같은 스크린샷에서 측정 |
-| 휴대폰 등 작은 화면의 스케일 | **미측정**. 화면 92%x90%에 맞춰 줄임 (최소 0.70, 최대 1.0) |
+| 휴대폰 등 작은 화면 | 화면에 맞춰 줄임 (최소 0.70). UE의 휴대폰 규칙은 미측정 |
 | 입력 좌표계 | Delta/Android에서 측정: `InputObject.Position`과 `AbsolutePosition`은 같은 좌표계 (상단바 58 제외) |

@@ -24,10 +24,9 @@ local ASSET_BASE = 'https://raw.githubusercontent.com/1xyoz/1xyoz-ui/main/assets
 local CONFIG = {
     Title = '1xyoz HUB',
     Version = '',
-    -- Unscaled window size. Measured from the user's device screenshot of Unnamed Enhancements
-    -- (Rivals, 2304x1440 px at 1.75 px/unit, 2026-12-02): outer frame 541.7 x 603.4 units including
-    -- the 1-unit black edge, at scale 1.0.
-    Size = Vector2.new(540, 600),
+    -- Unscaled window size. UE measures 540 x 600 at scale 1.0 on the user's tablet (screenshot
+    -- 2026-12-02); the user chose the larger v2 sizing instead: Linoria 550 x 600 scaled to fit.
+    Size = Vector2.new(550, 600),
     Font = Enum.Font.Code,
     Theme = {
         Font = Color3.fromRGB(255, 255, 255),
@@ -43,9 +42,9 @@ local CONFIG = {
         Section = 0.70, Tab = 0.38, TabActive = 0.30, Container = 0.70,
         Group = 0.36, Control = 0.10, Popup = 0.04,
     },
-    -- Per-device scale. Measured: Unnamed Enhancements draws at 1.0 on a 1316x823 tablet viewport.
-    -- Smaller screens shrink to fit (UE's exact rule for phones is not known).
-    Scale = { FitX = 0.92, FitY = 0.90, Min = 0.70, DesktopMax = 1.0, TouchMax = 1.0 },
+    -- Per-device scale: fit 92% x 90% of the viewport (user's choice; 1.234 on a 1316x823 tablet).
+    -- UE itself draws at 1.0 on that tablet.
+    Scale = { FitX = 0.92, FitY = 0.90, Min = 0.70, DesktopMax = 1.0, TouchMax = 1.30 },
     -- Screen toggle button, never moves (no drag handling). Measured from the UE screenshot:
     -- 'Toggle UI' accent box at (10.3, 72.0) size 77.1 x 29.7 units, text size 14, left inset 8.
     ToggleButton = { Position = UDim2.fromOffset(10, 72), Size = Vector2.new(77, 30), Text = 'Toggle UI' },
@@ -72,7 +71,8 @@ local CONFIG = {
             ZoomMin = 1.0, ZoomMax = 1.0, ZoomPeriod = 28,   -- s
             Pan = 0, PanPeriod = 37,                         -- image fraction, s
             Parallax = 0,                                    -- image fraction at screen edge
-            Snow = 70,                                       -- flakes; 0 = off
+            Snow = 170,                                      -- flakes; 0 = off
+            SnowSize = Vector2.new(2.5, 6.5),                -- min / max flake diameter (units)
         },
     },
 }
@@ -1009,18 +1009,19 @@ local function createBackdrop(window, inner)
 
     local flakes = {}
     local rng = Random.new()
-    for i = 1, math.clamp(math.floor(tonumber(motion.Snow) or 0), 0, 120) do
+    local sizeRange = typeof(motion.SnowSize) == 'Vector2' and motion.SnowSize or Vector2.new(2.5, 6.5)
+    for i = 1, math.clamp(math.floor(tonumber(motion.Snow) or 0), 0, 300) do
         local depth = rng:NextNumber()
-        local size = 1.5 + depth * 2.5
+        local size = sizeRange.X + depth * (sizeRange.Y - sizeRange.X)
         local flake = make('Frame', snowLayer, {
             BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0,
-            BackgroundTransparency = 0.55 - depth * 0.35, AnchorPoint = Vector2.new(0.5, 0.5),
+            BackgroundTransparency = 0.45 - depth * 0.35, AnchorPoint = Vector2.new(0.5, 0.5),
             Size = UDim2.fromOffset(size, size),
         })
         make('UICorner', flake, { CornerRadius = UDim.new(1, 0) })
         flakes[i] = {
             frame = flake, x = rng:NextNumber(), y = rng:NextNumber(),
-            speed = 0.025 + depth * 0.06, sway = 0.004 + depth * 0.010,
+            speed = 0.035 + depth * 0.075, sway = 0.004 + depth * 0.010,
             freq = 0.4 + rng:NextNumber() * 0.8, phase = rng:NextNumber() * math.pi * 2,
         }
     end
